@@ -35,4 +35,5 @@ Project Goal
 
 To create a standalone Android application for Google Play using the existing Genie web application and Firebase backend.
 
+Genie Android – build test 20 November 2026.
 Genie za Genia! ❤️
