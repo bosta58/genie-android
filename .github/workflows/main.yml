@@ -20,18 +20,20 @@ jobs:
           repository: bosta58/-loneberakning
           path: source
 
+     
       - name: Prepare Genie web files
         run: |
-          rm -rf www
-          mkdir -p www
-          cp -R source/. www/
-          rm -rf www/.git
+          rm -rf www/genie
+          mkdir -p www/genie
+          cp -R source/. www/genie/
+          rm -rf www/genie/.git
           echo "PROVERA GLAVNOG GENIE INDEX.HTML:"
-          grep -n "Timlön" www/index.html | head
+          grep -n "Timlön" www/genie/index.html | head
           echo "PROVERA FIREBASE TRIAL FUNKCIJE:"
-          grep -n "startOrGetTrial" www/genie-firebase.js | head
+          grep -n "getOrCreateGenieTrial" www/genie/genie-firebase.js | head
           echo "PROVERA TRIAL FAJLA:"
-          test -f www/genie-trial.js && echo "genie-trial.js POSTOJI"
+          test -f www/genie/genie-trial.js && echo "genie-trial.js POSTOJI"
+
 
       - name: Setup Java
         uses: actions/setup-java@v4
