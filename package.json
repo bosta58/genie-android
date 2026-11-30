@@ -13,7 +13,7 @@
 "@revenuecat/purchases-capacitor": "10.3.8"
   },
   "devDependencies": {
-    "@capacitor/cli": "^7.4.3"
+    "@capacitor/cli": "^7.4.3",
     "esbuild": "^0.25.12"
   }
 }
