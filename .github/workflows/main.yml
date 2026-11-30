@@ -49,6 +49,11 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Bundle RevenueCat bridge
+        run: |
+          npx esbuild revenuecat-bridge.js --bundle --format=iife --global-name=GenieRevenueCat --outfile=www/revenuecat-bridge.js
+          node -e 'const fs=require("fs"); const p="www/genie/index.html"; let s=fs.readFileSync(p,"utf8"); const tag="<script src=\"../revenuecat-bridge.js\"></script>"; if (!s.includes(tag)) { if (!s.includes("</head>")) throw new Error("Nije pronađen head u Genie index.html"); s=s.replace("</head>", "  "+tag+"\n</head>"); fs.writeFileSync(p,s); }'
+
       - name: Add Android platform
         run: npx cap add android
 
