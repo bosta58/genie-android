@@ -52,7 +52,50 @@ jobs:
       - name: Bundle RevenueCat bridge
         run: |
           npx esbuild revenuecat-bridge.js --bundle --format=iife --global-name=GenieRevenueCat --outfile=www/revenuecat-bridge.js
-          node -e 'const fs=require("fs"); const p="www/genie/index.html"; let s=fs.readFileSync(p,"utf8"); const tag="<script src=\"../revenuecat-bridge.js\"></script>"; if (!s.includes(tag)) { if (!s.includes("</head>")) throw new Error("Nije pronađen head u Genie index.html"); s=s.replace("</head>", "  "+tag+"\n</head>"); fs.writeFileSync(p,s); }'
+                    node <<'NODE'
+          const fs = require("fs");
+          const path = require("path");
+
+          const root = "www/genie";
+          const tag = '<script src="../revenuecat-bridge.js"></script>';
+
+          function processDirectory(directory) {
+            for (const entry of fs.readdirSync(directory, {
+              withFileTypes: true
+            })) {
+              const fullPath = path.join(directory, entry.name);
+
+              if (entry.isDirectory()) {
+                processDirectory(fullPath);
+                continue;
+              }
+
+              if (!entry.isFile() || !entry.name.endsWith(".html")) {
+                continue;
+              }
+
+              let content = fs.readFileSync(fullPath, "utf8");
+
+              if (content.includes("revenuecat-bridge.js")) {
+                continue;
+              }
+
+              if (!content.includes("</head>")) {
+                throw new Error("Nije pronađen head u " + fullPath);
+              }
+
+              content = content.replace(
+                "</head>",
+                "  " + tag + "\n</head>"
+              );
+
+              fs.writeFileSync(fullPath, content);
+              console.log("RevenueCat dodat u: " + fullPath);
+            }
+          }
+
+          processDirectory(root);
+          NODE
 
       - name: Add Android platform
         run: npx cap add android
