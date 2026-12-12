@@ -159,10 +159,17 @@ jobs:
           print("Android release signing configured.")
           PY
       
+      
       - name: Build Android App Bundle
+        env:
+          GENIE_KEYSTORE_FILE: ${{ runner.temp }}/genie-upload-key.jks
+          GENIE_KEYSTORE_PASSWORD: ${{ secrets.GENIE_KEYSTORE_PASSWORD }}
+          GENIE_KEY_ALIAS: ${{ secrets.GENIE_KEY_ALIAS }}
+          GENIE_KEY_PASSWORD: ${{ secrets.GENIE_KEY_PASSWORD }}
         run: |
           cd android
           ./gradlew bundleRelease
+
 
       - name: Upload Genie Android App
         uses: actions/upload-artifact@v4
