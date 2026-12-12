@@ -104,6 +104,7 @@ jobs:
         run: npx cap sync android
 
       
+      
       - name: Prepare Android release signing
         env:
           GENIE_KEYSTORE_BASE64: ${{ secrets.GENIE_KEYSTORE_BASE64 }}
@@ -113,61 +114,59 @@ jobs:
           printf '%s' "$GENIE_KEYSTORE_BASE64" | base64 --decode > "$GENIE_KEYSTORE_FILE"
           chmod 600 "$GENIE_KEYSTORE_FILE"
 
-          
-import os
-import re
+          python3 <<'PY'
+          import re
 
-path = "android/app/build.gradle"
+          path = "android/app/build.gradle"
 
-with open(path, "r", encoding="utf-8") as f:
-    content = f.read()
+          with open(path, "r", encoding="utf-8") as f:
+              content = f.read()
 
-if "signingConfigs" in content:
-    raise SystemExit("signingConfigs already exists; stopping safely.")
+          if "signingConfigs" in content:
+              raise SystemExit("signingConfigs already exists; stopping safely.")
 
-match = re.search(r'(?m)^([ \t]*)buildTypes[ \t]*\{', content)
-if not match:
-    raise SystemExit("buildTypes block not found.")
+          match = re.search(r'(?m)^([ \t]*)buildTypes[ \t]*\{', content)
+          if not match:
+              raise SystemExit("buildTypes block not found.")
 
-indent = match.group(1)
+          indent = match.group(1)
 
-signing = (
-    f'{indent}signingConfigs {{\n'
-    f'{indent}    release {{\n'
-    f'{indent}        storeFile file(System.getenv("GENIE_KEYSTORE_FILE"))\n'
-    f'{indent}        storePassword System.getenv("GENIE_KEYSTORE_PASSWORD")\n'
-    f'{indent}        keyAlias System.getenv("GENIE_KEY_ALIAS")\n'
-    f'{indent}        keyPassword System.getenv("GENIE_KEY_PASSWORD")\n'
-    f'{indent}    }}\n'
-    f'{indent}}}\n\n'
-)
+          signing = (
+              f'{indent}signingConfigs {{\n'
+              f'{indent}    release {{\n'
+              f'{indent}        storeFile file(System.getenv("GENIE_KEYSTORE_FILE"))\n'
+              f'{indent}        storePassword System.getenv("GENIE_KEYSTORE_PASSWORD")\n'
+              f'{indent}        keyAlias System.getenv("GENIE_KEY_ALIAS")\n'
+              f'{indent}        keyPassword System.getenv("GENIE_KEY_PASSWORD")\n'
+              f'{indent}    }}\n'
+              f'{indent}}}\n\n'
+          )
 
-content = content[:match.start()] + signing + content[match.start():]
+          content = content[:match.start()] + signing + content[match.start():]
 
-build_types = re.search(r'(?m)^([ \t]*)buildTypes[ \t]*\{', content)
-release = re.search(
-    r'(?m)^[ \t]*release[ \t]*\{',
-    content[build_types.end():]
-)
+          build_types = re.search(r'(?m)^([ \t]*)buildTypes[ \t]*\{', content)
+          release = re.search(
+              r'(?m)^[ \t]*release[ \t]*\{',
+              content[build_types.end():]
+          )
 
-if not release:
-    raise SystemExit("Release block inside buildTypes not found.")
+          if not release:
+              raise SystemExit("Release block inside buildTypes not found.")
 
-opening = build_types.end() + release.end() - 1
+          opening = build_types.end() + release.end() - 1
 
-content = (
-    content[:opening + 1]
-    + '\n            signingConfig signingConfigs.release'
-    + content[opening + 1:]
-)
+          content = (
+              content[:opening + 1]
+              + '\n            signingConfig signingConfigs.release'
+              + content[opening + 1:]
+          )
 
-with open(path, "w", encoding="utf-8") as f:
-    f.write(content)
+          with open(path, "w", encoding="utf-8") as f:
+              f.write(content)
 
-print("Android release signing configured.")
+          print("Android release signing configured.")
+          PY
 
-      
-      
       - name: Build Android App Bundle
         env:
           GENIE_KEYSTORE_FILE: ${{ runner.temp }}/genie-upload-key.jks
