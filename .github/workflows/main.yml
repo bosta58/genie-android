@@ -103,7 +103,7 @@ jobs:
       - name: Sync Genie with Android
         run: npx cap sync android
 
-            - name: Set Android minimum SDK
+      - name: Set Android minimum SDK
         run: |
           python3 <<'PY'
           import re
