@@ -103,7 +103,35 @@ jobs:
       - name: Sync Genie with Android
         run: npx cap sync android
 
-      
+            - name: Set Android minimum SDK
+        run: |
+          python3 <<'PY'
+          import re
+          from pathlib import Path
+
+          path = Path("android/variables.gradle")
+          if not path.exists():
+              raise SystemExit("android/variables.gradle not found; stopping safely.")
+
+          content = path.read_text(encoding="utf-8")
+          pattern = r'(?m)^(\s*minSdkVersion\s*=\s*)\d+(\s*(?://.*)?)$'
+          matches = list(re.finditer(pattern, content))
+
+          if len(matches) != 1:
+              raise SystemExit(
+                  f"Expected exactly one minSdkVersion setting; found {len(matches)}. "
+                  "Stopping safely."
+              )
+
+          content = re.sub(
+              pattern,
+              lambda match: match.group(1) + "24" + match.group(2),
+              content,
+              count=1
+          )
+          path.write_text(content, encoding="utf-8")
+          print("Android minSdkVersion set to 24.")
+          PY
       
       - name: Prepare Android release signing
         env:
