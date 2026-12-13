@@ -143,6 +143,41 @@ jobs:
           print("Android SDK versions set: min 24, compile 36, target 36.")
           PY
 
+      - name: Set Genie app version
+        run: |
+          python3 <<'PY'
+          import re
+          from pathlib import Path
+
+          path = Path("android/app/build.gradle")
+          content = path.read_text(encoding="utf-8")
+
+          settings = {
+              "versionCode": ("2", r"\d+"),
+              "versionName": ("'1.1'", r"""['"][^'"]+['"]"""),
+          }
+
+          for name, (value, old_pattern) in settings.items():
+              pattern = rf'(?m)^(\s*{name}\s+){old_pattern}(\s*(?://.*)?)$'
+              matches = list(re.finditer(pattern, content))
+
+              if len(matches) != 1:
+                  raise SystemExit(
+                      f"Expected exactly one {name}; found {len(matches)}. "
+                      "Stopping safely."
+                  )
+
+              content = re.sub(
+                  pattern,
+                  lambda m: m.group(1) + value + m.group(2),
+                  content,
+                  count=1
+              )
+
+          path.write_text(content, encoding="utf-8")
+          print("Genie version set to 2 (1.1).")
+          PY
+
       
       - name: Prepare Android release signing
         env:
